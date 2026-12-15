@@ -1,6 +1,6 @@
 ---
 title: "Lecture 2: Intermediate and Advanced BigQuery for GA4"
-subtitle: "CTEs, UNNEST, Aggregations, Joins, Window Functions, and Approximate Functions on the GA4 Sample E-commerce Data"
+subtitle: "Querying the GA4 Sample E-commerce Dataset"
 author: "Leeann Lewis-Waddell"
 date: today
 format:
@@ -15,10 +15,6 @@ editor: visual
 execute:
   freeze: auto
 ---
-
-# Overview
-
-All queries run in BigQuery against the public GA4 sample e-commerce dataset (`bigquery-public-data.ga4_obfuscated_sample_ecommerce`). The full commented query file is `Lewis-Waddell, Leeann-W11-5-lecture2-ga4.sql`.
 
 # CTEs (WITH) to Structure Logic
 
@@ -47,7 +43,7 @@ The `UserInfo` CTE creates one row per user for November 2020 and flags a user a
 
 ### Output
 
-![Query 1 output](images/q01.png)
+![](images/q01.png)
 
 # Arrays and UNNEST
 
@@ -71,11 +67,11 @@ LIMIT 50;
 
 ### What It Does
 
-For each `page_view` on December 1 and 2, 2020, a subquery opens the `event_params` array and returns only the `page_location` value. Each event stays one row, and the event timestamp is converted to a readable time. The result is limited to 50 rows.
+For each `page_view` on December 1 and 2, 2020, a subquery opens the `event_params` array and returns only the `page_location` value. Each event stays one row, and the event timestamp is converted to a readable time.
 
 ### Output
 
-![Query 2 output](images/q02.png)
+![](images/q02.png)
 
 ## Pattern B: Flattening for Item-Level Analysis
 
@@ -101,7 +97,7 @@ LIMIT 20;
 
 ### Output
 
-![Query 3 output](images/q03.png)
+![](images/q03.png)
 
 # STRING_AGG and ARRAY_AGG
 
@@ -121,11 +117,11 @@ ORDER BY event_date;
 
 ### What It Does
 
-`STRING_AGG(DISTINCT ...)` collapses all event names for each day (December 1 to 3, 2020) into one alphabetized, comma-separated list. The lecture code reads `RDER BY`; it is corrected to `ORDER BY` so the query runs.
+`STRING_AGG(DISTINCT ...)` collapses all event names for each day (December 1 to 3, 2020) into one alphabetized, comma-separated list.
 
 ### Output
 
-![Query 4 output (JSON view, which shows the full events_seen strings)](images/q04.png)
+![](images/q04.png)
 
 ## Use Case 1: Items Added to Cart
 
@@ -146,11 +142,11 @@ LIMIT 10;
 
 ### What It Does
 
-The query flattens `items` for `add_to_cart` events in December 2020, then uses `ARRAY_AGG` to gather each user's item names into one array. Although the comment says per session, the grouping is by `user_pseudo_id`, so each row is one user. The first 10 users are shown.
+The query flattens `items` for `add_to_cart` events in December 2020, then uses `ARRAY_AGG` to gather each user's item names into one array. Each row is one user.
 
 ### Output
 
-![Query 5 output](images/q05.png)
+![](images/q05.png)
 
 ## Use Case 2: Session-Level Cart Summary
 
@@ -195,7 +191,7 @@ The CTE flattens `add_to_cart` items for 2021 and pulls `ga_session_id` from `ev
 
 ### Output
 
-![Query 6 output](images/q06.png)
+![](images/q06.png)
 
 # Joins
 
@@ -246,7 +242,7 @@ ORDER BY u.event_date;
 
 ### Output
 
-![Query 7 output](images/q07.png)
+![](images/q07.png)
 
 # Window Functions and QUALIFY
 
@@ -280,7 +276,7 @@ The CTE counts events by day and event name for December 1 to 7, 2020. `RANK()` 
 
 ### Output
 
-![Query 8 output](images/q08.png)
+![](images/q08.png)
 
 ## Rolling 7-Day Average of Daily Purchases
 
@@ -313,7 +309,7 @@ The CTE converts `event_date` to a date and counts purchase events per day in De
 
 ### Output
 
-![Query 9 output](images/q09.png)
+![](images/q09.png)
 
 # Approximate Functions
 
@@ -334,11 +330,11 @@ LIMIT 15;
 
 ### What It Does
 
-`APPROX_COUNT_DISTINCT` estimates the number of unique users for each event name in December 2020. It is faster and cheaper than an exact distinct count on large tables, with a small margin of error. The top 15 events are returned.
+`APPROX_COUNT_DISTINCT` estimates the number of unique users for each event name in December 2020. It is faster and cheaper than an exact distinct count on large tables, with a small margin of error.
 
 ### Output
 
-![Query 10 output](images/q10.png)
+![](images/q10.png)
 
 # Appendix
 
